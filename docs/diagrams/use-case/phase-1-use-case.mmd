@@ -1,0 +1,22 @@
+flowchart LR
+    Developer["👤<br/>Developer"]
+
+    subgraph Orbit["System: Orbit Phase-1"]
+        UC1(["Sign Up"])
+        UC2(["Log In"])
+        UC3(["Create Integration"])
+        UC4(["View Integration"])
+        UC5(["Update Integration"])
+        UC6(["Delete Integration"])
+        UC7(["Log Out"])
+    end
+
+    Developer --- UC1
+    Developer --- UC2
+    Developer --- UC3
+    Developer --- UC4
+    Developer --- UC5
+    Developer --- UC6
+    Developer --- UC7
+
+    style Developer fill:none,stroke:none
