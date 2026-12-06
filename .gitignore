@@ -16,6 +16,8 @@ target/
 .env.*
 !.env.example
 *.local
+application-local.yaml
+application-local.yml
 
 # IDE & Editor Directories
 .idea/
@@ -33,3 +35,4 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .mvn/wrapper/maven-wrapper.jar
+.github/instructions
