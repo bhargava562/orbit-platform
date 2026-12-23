@@ -28,6 +28,8 @@ application-local.yml
 .DS_Store
 Thumbs.db
 
+.postman/
+
 # Logs & Diagnostics
 logs/
 *.log
