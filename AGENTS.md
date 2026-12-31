@@ -51,3 +51,11 @@ Wait for explicit approval (`GO`) before writing code. Work on **one submodule a
 ## 6. ADRs & Documentation Rules
 - **ADRs (`docs/adr/NNN-title.md`):** Create an ADR *only* when making a real architectural choice (e.g., Auth strategy, AES-GCM encryption, Redis vs. Postgres health state, Failure-domain model). Keep each ADR under 40 lines: *Context → Options → Decision → Trade-offs*.
 - **Diagrams & Docs:** Do not write UML before coding. Once a module is working and tested, update `README.md` status and generate/update Mermaid diagrams in `docs/diagrams/` to match the actual code.
+
+## 7. Local Database & Migration Checkpoints
+- **PostgreSQL Container:** `orbit-postgres` (`postgres:18-trixie`, PostgreSQL 18.7) on port `5432` with volume `orbit_pgdata:/var/lib/postgresql/data`; variables loaded from `.env` (git-ignored).
+- **Verified Objects (`orbit`):** `pgcrypto`, `users`, `integrations`, `credentials`, `ix_integrations_user_id`, `ix_credentials_integration_id`, `set_updated_at()`, `trg_users_updated_at`, `trg_integrations_updated_at`, `trg_credentials_updated_at`.
+- **Migrations:** `V1__init.sql` and `V2__updated_at_triggers.sql` committed in `7742f7f`. Manual runner command: `powershell -ExecutionPolicy Bypass -File .\scripts\apply-migrations.ps1` (pipes via `Get-Content -Raw -Encoding UTF8` into `docker exec -i ... psql -v ON_ERROR_STOP=1`). Note: current checkout holds the untracked script at root `apply-migrations.ps1` while its `..\` paths expect `scripts/apply-migrations.ps1`.
+- **Email Uniqueness Contract:** Lowercase-normalize `email` in the Spring Boot service layer; `uq_users_email` enforces DB uniqueness; map SQLState `23505` / `DataIntegrityViolationException` to `409 Conflict`.
+- **Flyway Handoff Constraint:** Because `V1`/`V2` were applied manually to `orbit_pgdata`, enabling Flyway in `apps/api` requires either a fresh volume (`docker compose down -v`) or Flyway baseline/repair.
+- **Docs:** See `docs/database-setup.md` and `docs/checkpoints/2026-12-31-postgres-migrations.md`. Never commit `.env` or reuse local dev credentials in shared/prod environments.

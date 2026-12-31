@@ -480,6 +480,26 @@ cd apps/api
 .\mvnw.cmd spring-boot:run
 ```
 
+## Local Database & Migrations
+
+Orbit uses PostgreSQL 18.7 (`postgres:18-trixie`) in Docker container `orbit-postgres` on port `5432` with volume `orbit_pgdata:/var/lib/postgresql/data` and configuration loaded from `.env`.
+
+Verified schema objects in `orbit` (`apps/api/src/main/resources/db/migration/V1__init.sql` and `V2__updated_at_triggers.sql`): `pgcrypto`, `users`, `integrations`, `credentials`, FK indexes (`ix_integrations_user_id`, `ix_credentials_integration_id`), `set_updated_at()`, and triggers `trg_users_updated_at`, `trg_integrations_updated_at`, `trg_credentials_updated_at`.
+
+To apply migrations manually on Windows:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\apply-migrations.ps1
+```
+
+> **Path note:** The runner script is currently untracked at the repository root (`apply-migrations.ps1`) with relative `..\` paths pointing to `apps/api/src/main/resources/db/migration` and `.env`.
+
+**Email uniqueness & conflicts:** Emails should be normalized to lowercase in the Spring Boot service layer; `uq_users_email` enforces uniqueness in PostgreSQL, and `23505` / `DataIntegrityViolationException` maps to `409 Conflict`.
+
+**Flyway handoff:** Because `V1` and `V2` were applied manually against `orbit_pgdata`, enabling Flyway in `apps/api` requires either a fresh volume (`docker compose down -v`) or running Flyway baseline/repair.
+
+**Credential hygiene:** Keep `.env` out of git and never reuse local development credentials in shared or production environments. See [docs/database-setup.md](docs/database-setup.md) and [docs/checkpoints/2026-12-31-postgres-migrations.md](docs/checkpoints/2026-12-31-postgres-migrations.md) for details.
+
 ## Frontend
 
 ```bash
